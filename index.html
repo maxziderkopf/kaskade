@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071114">
+<title>Kaskade</title>
+<!-- pwa: nur für die Handy-App (GitHub Pages), build.py entfernt das für die Offline-Datei -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- /pwa -->
+<meta name="claude:search" content="Kaskade ist ein Fallblock-Puzzlespiel: fallende Formen aus vier Blöcken drehen und verschieben, volle Reihen abräumen und Rekorde jagen. Modi Classic, Sprint über 40 Reihen, Ultra mit zwei Minuten und entspanntes Practice. Sechs Designs mit bewegten Hintergründen und eigener Musik: Nacht, Hell, Retro mit 8-Bit-Pixeln, Mittelalter-Burg mit Fackeln, Neon-Synthwave und Weltall. Geisterteil, Halten und Vorschau; spielbar mit Tastatur oder Wischgesten am Handy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Press+Start+2P&family=Pixelify+Sans:wght@400;500;600;700&family=Cinzel:wght@600;700;800&family=Alegreya+Sans:wght@400;500;700;800&family=UnifrakturMaguntia&family=Orbitron:wght@600;700;800&family=Monoton&family=Exo+2:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" /></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5" /></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M5.5 9.5 12 16l6.5-6.5" /></symbol>
+    <symbol id="i-hard" viewBox="0 0 24 24"><path d="M6 5.5l6 6 6-6M6 11.5l6 6 6-6M5 20.5h14" /></symbol>
+    <symbol id="i-cw" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95M19.5 4v4.5H15" /></symbol>
+    <symbol id="i-ccw" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.05-4.95M4.5 4v4.5H9" /></symbol>
+    <symbol id="i-hold" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M9 9.5h6M9 14.5h6" /></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" /></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4.5 9.5 9 5M5 9.5h9a5 5 0 0 1 0 10h-3" /></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5" /></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.7-1 1.2-1.9-.6-1.1.2-2.3 1.4-2.3h2.1a3.8 3.8 0 0 0 3.8-3.8c0-5-3.8-9-8.5-9Z" /><circle cx="7.6" cy="11" r="1.2" /><circle cx="10.4" cy="7.3" r="1.2" /><circle cx="15" cy="7.6" r="1.2" /></symbol>
+  </defs>
+</svg>
+
+<div id="app" data-state="menu">
+  <div id="bgwrap" aria-hidden="true"><canvas id="bg"></canvas></div>
+  <main class="game" id="game">
+    <header class="top" id="top">
+      <button class="icon" id="btnPause" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      <div class="top-stats">
+        <div class="ts main"><b id="tScore">0</b><span>Punkte</span></div>
+        <div class="ts"><b id="tLevel">1</b><span>Level</span></div>
+        <div class="ts"><b id="tLines">0</b><span id="tLinesLbl">Reihen</span></div>
+        <div class="ts"><b id="tTime">0:00</b><span id="tTimeLbl">Zeit</span></div>
+      </div>
+      <button class="icon practice-only" id="btnUndoTop" aria-label="Rückgängig"><svg><use href="#i-undo"/></svg></button>
+    </header>
+
+    <div class="stage" id="stage">
+      <aside class="side left">
+        <section class="box"><h3>Halten</h3><canvas id="cvHold"></canvas></section>
+        <section class="box stats wide-only">
+          <div class="stat score"><span>Punkte</span><b id="sScore">0</b></div>
+          <div class="stat"><span>Level</span><b id="sLevel">1</b></div>
+          <div class="stat"><span id="sLinesLbl">Reihen</span><b id="sLines">0</b></div>
+          <div class="stat"><span id="sTimeLbl">Zeit</span><b id="sTime">0:00</b></div>
+          <div class="stat"><span>Teile pro s</span><b id="sPps">0,00</b></div>
+        </section>
+      </aside>
+
+      <div class="board" id="boardWrap">
+        <canvas id="cvBoard" aria-label="Spielfeld"></canvas>
+        <div class="goal" id="goal"></div>
+        <div class="callouts" id="callouts" aria-live="polite"></div>
+        <div class="count" id="count"></div>
+      </div>
+
+      <aside class="side right">
+        <section class="box"><h3>Nächste</h3><canvas id="cvNext"></canvas></section>
+        <section class="box best wide-only"><span id="sBestLbl">Rekord</span><b id="sBest">–</b></section>
+        <div class="side-btns wide-only">
+          <button class="btn small practice-only" id="btnUndoSide">Rückgängig <kbd>U</kbd></button>
+          <button class="btn small" id="btnPauseSide">Pause <kbd>Esc</kbd></button>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="pad" id="pad" aria-label="Steuerung">
+      <div class="grp">
+        <button data-act="left" aria-label="Links"><svg><use href="#i-left"/></svg></button>
+        <button data-act="soft" aria-label="Schneller fallen"><svg><use href="#i-down"/></svg></button>
+        <button data-act="right" aria-label="Rechts"><svg><use href="#i-right"/></svg></button>
+      </div>
+      <div class="grp">
+        <button data-act="hold" aria-label="Halten"><svg><use href="#i-hold"/></svg></button>
+        <button data-act="ccw" aria-label="Links drehen"><svg><use href="#i-ccw"/></svg></button>
+        <button data-act="cw" aria-label="Rechts drehen"><svg><use href="#i-cw"/></svg></button>
+        <button data-act="hard" class="hard" aria-label="Hard Drop"><svg><use href="#i-hard"/></svg></button>
+      </div>
+    </nav>
+  </main>
+
+  <div class="ring" id="ring"></div>
+
+  <!-- Hauptmenü -->
+  <section class="screen menu" id="scrMenu">
+    <div class="sheet">
+      <div class="brand">
+        <canvas class="logo" id="cvLogo" aria-hidden="true"></canvas>
+        <h1>kaskade</h1>
+        <button class="themebtn" id="btnTheme" type="button"><svg><use href="#i-palette"/></svg><span id="themeName">Nacht</span></button>
+      </div>
+      <div class="modes" id="modes" role="radiogroup" aria-label="Spielmodus"></div>
+      <div class="mode-opts" id="modeOpts"></div>
+      <button class="btn primary big" id="btnPlay">Spielen</button>
+      <div class="row3">
+        <button class="btn" data-go="settings">Einstellungen</button>
+        <button class="btn" data-go="stats">Rekorde</button>
+        <button class="btn" data-go="help">Steuerung</button>
+      </div>
+      <p class="hint" id="menuHint">Enter startet · Pfeiltasten wählen den Modus</p>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section class="screen dialog" id="scrPause">
+    <div class="card">
+      <h2>Pause</h2>
+      <p class="sub" id="pauseInfo"></p>
+      <button class="btn primary" id="btnResume">Weiter</button>
+      <button class="btn" id="btnRestart">Neu starten</button>
+      <button class="btn" data-go="settings">Einstellungen</button>
+      <button class="btn" id="btnQuit">Hauptmenü</button>
+    </div>
+  </section>
+
+  <!-- Spielende -->
+  <section class="screen dialog" id="scrOver">
+    <div class="card over">
+      <h2 id="oTitle">Game Over</h2>
+      <p class="sub" id="oSub"></p>
+      <div class="result"><b id="oMain">0</b><span id="oMainLbl">Punkte</span></div>
+      <div class="badge" id="oBadge">Neuer Rekord</div>
+      <dl class="grid" id="oGrid"></dl>
+      <p class="pb" id="oPB"></p>
+      <div class="row2">
+        <button class="btn primary" id="btnAgain">Nochmal</button>
+        <button class="btn" id="btnMenu">Hauptmenü</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Einstellungen -->
+  <section class="screen page" id="scrSettings">
+    <div class="card wide">
+      <header class="phead"><button class="icon" data-back aria-label="Zurück"><svg><use href="#i-back"/></svg></button><h2>Einstellungen</h2></header>
+      <div id="settingsBody"></div>
+    </div>
+  </section>
+
+  <!-- Rekorde -->
+  <section class="screen page" id="scrStats">
+    <div class="card wide">
+      <header class="phead"><button class="icon" data-back aria-label="Zurück"><svg><use href="#i-back"/></svg></button><h2>Rekorde und Statistik</h2></header>
+      <div class="seg tabs" id="statTabs"></div>
+      <div class="sum" id="statSum"></div>
+      <div class="scroll"><table class="toplist" id="statTable"></table></div>
+      <p class="empty" id="statEmpty">Noch kein Eintrag. Spiel eine Runde!</p>
+      <p class="hint" id="syncHint"></p>
+    </div>
+  </section>
+
+  <!-- Hilfe -->
+  <section class="screen page" id="scrHelp">
+    <div class="card wide">
+      <header class="phead"><button class="icon" data-back aria-label="Zurück"><svg><use href="#i-back"/></svg></button><h2>Steuerung und Punkte</h2></header>
+      <div class="help">
+        <section>
+          <h3>Tastatur</h3>
+          <dl class="keys">
+            <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Bewegen (gedrückt halten läuft weiter)</dd>
+            <dt><kbd>↓</kbd></dt><dd>Schneller fallen</dd>
+            <dt><kbd>Leertaste</kbd></dt><dd>Hard Drop: sofort ganz nach unten</dd>
+            <dt><kbd>↑</kbd> <kbd>X</kbd></dt><dd>Rechts drehen</dd>
+            <dt><kbd>Z</kbd> <kbd>Y</kbd> <kbd>Strg</kbd></dt><dd>Links drehen</dd>
+            <dt><kbd>A</kbd></dt><dd>Halb herum drehen (180°)</dd>
+            <dt><kbd>C</kbd> <kbd>Shift</kbd></dt><dd>Halten: Teil zurücklegen oder tauschen</dd>
+            <dt><kbd>Esc</kbd> <kbd>P</kbd></dt><dd>Pause</dd>
+            <dt><kbd>R</kbd></dt><dd>Neu starten (Sprint, Ultra, Practice)</dd>
+            <dt><kbd>U</kbd></dt><dd>Rückgängig (nur Practice)</dd>
+          </dl>
+        </section>
+        <section>
+          <h3>Handy</h3>
+          <dl class="keys">
+            <dt>Ziehen ← →</dt><dd>Teil folgt dem Finger, Spalte für Spalte</dd>
+            <dt>Ziehen ↓</dt><dd>Schneller fallen</dd>
+            <dt>Schnell ↓ wischen</dt><dd>Hard Drop</dd>
+            <dt>Lang drücken</dt><dd>Hard Drop (Ring zeigt die Zeit)</dd>
+            <dt>Tippen</dt><dd>Drehen</dd>
+            <dt>Nach ↑ wischen</dt><dd>Halten</dd>
+          </dl>
+          <p class="hint">Alle Gesten und die Tasten unten lassen sich in den Einstellungen anpassen.</p>
+        </section>
+        <section class="full">
+          <h3>Punkte (mal Level)</h3>
+          <div class="scroll">
+            <table class="pts">
+              <thead><tr><th>Abräumen</th><th>normal</th><th>T-Spin</th><th>Mini T-Spin</th></tr></thead>
+              <tbody>
+                <tr><td>ohne Reihe</td><td>–</td><td>400</td><td>100</td></tr>
+                <tr><td>1 Reihe (Single)</td><td>100</td><td>800</td><td>200</td></tr>
+                <tr><td>2 Reihen (Double)</td><td>300</td><td>1.200</td><td>400</td></tr>
+                <tr><td>3 Reihen (Triple)</td><td>500</td><td>1.600</td><td>–</td></tr>
+                <tr><td>4 Reihen (Quad)</td><td>800</td><td>–</td><td>–</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="rules">
+            <li><b>Back-to-Back:</b> Quad oder T-Spin direkt nach einem Quad oder T-Spin bringt das 1,5-Fache.</li>
+            <li><b>Combo:</b> Räumt jedes Teil hintereinander eine Reihe ab, gibt es zusätzlich 50 × Combo-Zahl.</li>
+            <li><b>All Clear:</b> Ist das Feld danach ganz leer, gibt es 800 bis 3.200 extra.</li>
+            <li><b>T-Spin:</b> Das T-Teil wird mit einer Drehung in eine Lücke gesetzt, an der 3 von 4 Ecken belegt sind.</li>
+            <li><b>Fallen:</b> 1 Punkt pro Reihe schnell fallen, 2 pro Reihe Hard Drop.</li>
+            <li><b>Level:</b> Alle 10 Reihen ein Level höher, die Teile fallen dann schneller.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rückfrage -->
+  <section class="screen dialog" id="scrConfirm">
+    <div class="card">
+      <h2 id="cfTitle">Sicher?</h2>
+      <p class="sub" id="cfText"></p>
+      <div class="row2"><button class="btn danger" id="cfOk">Ja</button><button class="btn" id="cfNo">Abbrechen</button></div>
+    </div>
+  </section>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/render.js"></script>
+<script src="js/input.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
