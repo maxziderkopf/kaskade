@@ -492,6 +492,34 @@ th { color: var(--mute); font-weight: 600; font-size: 13px; }
 th:first-child, td:first-child { text-align: left; }
 tr.me td { color: var(--accent); }
 .empty { color: var(--mute); margin: 4px 0; }
+/* Tastenbelegung */
+.kbtop { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; }
+#kbStatus.ok { color: var(--accent); font-weight: 600; }
+.kbmsg { min-height: 1.3em; }
+.kbmsg.warn { color: var(--accent); font-weight: 600; }
+.kblist { display: flex; flex-direction: column; }
+.kbrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.kbrow:last-child { border-bottom: 0; }
+.kbrow .lb { font-weight: 600; }
+.kslots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.kchip { display: inline-flex; align-items: stretch; background: var(--kbd); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: min(8px, var(--r-btn)); overflow: hidden; }
+.kkey { min-height: 36px; min-width: 46px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: 600 14px/1 var(--font); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
+.kx { border: 0; border-left: 1px solid var(--line); background: none; color: var(--mute); width: 30px; cursor: pointer; font: 600 17px/1 var(--font); }
+.kkey:hover, .kx:hover { background: var(--chip-h); }
+.kchip.kadd { background: none; border-style: dashed; border-bottom-width: 1px; }
+.kchip.kadd .kkey { color: var(--mute); min-width: 40px; }
+.kchip.fixed .kkey { cursor: default; color: var(--mute); }
+.kchip.fixed .kkey:hover { background: none; }
+.kchip.wait { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.kchip.wait .kkey { color: var(--accent); animation: kblink 1s ease-in-out infinite; }
+@keyframes kblink { 50% { opacity: 0.45; } }
+#scrKeys #kbReset, .help .btn.small { justify-self: start; align-self: flex-start; }
+.keys .none { color: var(--mute); }
+@media (max-width: 520px) {
+  .kbrow { grid-template-columns: minmax(0, 1fr); }
+  .kslots { justify-content: flex-start; }
+}
+
 .help { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px 26px; }
 .help .full { grid-column: 1 / -1; }
 .keys { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; margin: 10px 0; align-items: baseline; }
@@ -623,7 +651,7 @@ tr.me td { color: var(--accent); }
         <section class="box"><h3>Nächste</h3><canvas id="cvNext"></canvas></section>
         <section class="box best wide-only"><span id="sBestLbl">Rekord</span><b id="sBest">–</b></section>
         <div class="side-btns wide-only">
-          <button class="btn small practice-only" id="btnUndoSide">Rückgängig <kbd>U</kbd></button>
+          <button class="btn small practice-only" id="btnUndoSide">Rückgängig <kbd id="kbdUndo">U</kbd></button>
           <button class="btn small" id="btnPauseSide">Pause <kbd>Esc</kbd></button>
         </div>
       </aside>
@@ -714,6 +742,17 @@ tr.me td { color: var(--accent); }
     </div>
   </section>
 
+  <!-- Tastenbelegung -->
+  <section class="screen page" id="scrKeys">
+    <div class="card wide">
+      <header class="phead"><button class="icon" data-back aria-label="Zurück"><svg><use href="#i-back"/></svg></button><h2>Tasten belegen</h2></header>
+      <div class="kbtop"><div id="kbTabs"></div><span class="hint" id="kbStatus"></span></div>
+      <p class="hint kbmsg" id="kbMsg" aria-live="polite"></p>
+      <div class="kblist" id="kbList"></div>
+      <button class="btn small" type="button" id="kbReset">Standard wiederherstellen</button>
+    </div>
+  </section>
+
   <!-- Hilfe -->
   <section class="screen page" id="scrHelp">
     <div class="card wide">
@@ -721,18 +760,13 @@ tr.me td { color: var(--accent); }
       <div class="help">
         <section>
           <h3>Tastatur</h3>
-          <dl class="keys">
-            <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Bewegen (gedrückt halten läuft weiter)</dd>
-            <dt><kbd>↓</kbd></dt><dd>Schneller fallen</dd>
-            <dt><kbd>Leertaste</kbd></dt><dd>Hard Drop: sofort ganz nach unten</dd>
-            <dt><kbd>↑</kbd> <kbd>X</kbd></dt><dd>Rechts drehen</dd>
-            <dt><kbd>Z</kbd> <kbd>Y</kbd> <kbd>Strg</kbd></dt><dd>Links drehen</dd>
-            <dt><kbd>A</kbd></dt><dd>Halb herum drehen (180°)</dd>
-            <dt><kbd>C</kbd> <kbd>Shift</kbd></dt><dd>Halten: Teil zurücklegen oder tauschen</dd>
-            <dt><kbd>Esc</kbd> <kbd>P</kbd></dt><dd>Pause</dd>
-            <dt><kbd>R</kbd></dt><dd>Neu starten (Sprint, Ultra, Practice)</dd>
-            <dt><kbd>U</kbd></dt><dd>Rückgängig (nur Practice)</dd>
-          </dl>
+          <dl class="keys" id="helpKeys"></dl>
+          <button class="btn small" type="button" data-go="keys">Tasten ändern</button>
+        </section>
+        <section>
+          <h3 id="helpPadName">Controller</h3>
+          <dl class="keys" id="helpPad"></dl>
+          <p class="hint">Xbox-, PlayStation- und Switch-Controller per Kabel oder Bluetooth. Im Menü wählt das Steuerkreuz, A oder Start bestätigt, B geht zurück.</p>
         </section>
         <section>
           <h3>Handy</h3>
@@ -1462,6 +1496,129 @@ tr.me td { color: var(--accent); }
 
 </script>
 <script>
+/* KASKADE – Tastenbelegung: welche Taste / welcher Controller-Knopf macht was.
+   Tastatur: e.code (die Stelle der Taste, unabhängig vom Tastatur-Layout).
+   Controller: Standard-Belegung der Gamepad-Schnittstelle, b0…b16 = Knöpfe, a0-/a0+ … = Sticks. */
+(function (root) {
+  'use strict';
+  const K = root.K;
+
+  // Reihenfolge = Reihenfolge auf dem Belegungs-Bildschirm
+  K.ACTIONS = [
+    ['left', 'Nach links'],
+    ['right', 'Nach rechts'],
+    ['soft', 'Schneller fallen'],
+    ['hard', 'Hard Drop (sofort runter)'],
+    ['cw', 'Rechts drehen'],
+    ['ccw', 'Links drehen'],
+    ['180', 'Halb herum drehen (180°)'],
+    ['hold', 'Halten (Teil tauschen)'],
+    ['pause', 'Pause'],
+    ['restart', 'Neu starten'],
+    ['undo', 'Rückgängig (Practice)'],
+  ];
+  K.ACTION_NAME = Object.fromEntries(K.ACTIONS);
+  K.SLOTS = 3; // so viele Tasten pro Aktion
+
+  K.KEY_DEFAULTS = {
+    left: ['ArrowLeft', 'Numpad4'],
+    right: ['ArrowRight', 'Numpad6'],
+    soft: ['ArrowDown', 'Numpad2'],
+    hard: ['Space', 'Numpad8'],
+    cw: ['ArrowUp', 'KeyX', 'Numpad5'],
+    ccw: ['KeyZ', 'KeyY', 'ControlLeft'],
+    180: ['KeyA'],
+    hold: ['KeyC', 'ShiftLeft', 'Numpad0'],
+    pause: ['KeyP', 'F1'],
+    restart: ['KeyR'],
+    undo: ['KeyU', 'Backspace'],
+  };
+  K.PAD_DEFAULTS = {
+    left: ['b14', 'a0-'],
+    right: ['b15', 'a0+'],
+    soft: ['b13', 'a1+'],
+    hard: ['b12'],
+    cw: ['b1'],
+    ccw: ['b0'],
+    180: ['b3'],
+    hold: ['b4', 'b5'],
+    pause: ['b9'],
+    restart: ['b8'],
+    undo: ['b2'],
+  };
+  K.FIXED_KEYS = ['Escape']; // Esc pausiert immer und bricht das Belegen ab
+
+  const copy = (o) => Object.fromEntries(Object.entries(o).map(([a, l]) => [a, l.slice()]));
+  // gespeicherte Belegung mit den Standards zusammenführen (neue Aktionen bekommen ihren Standard)
+  K.mergeBinds = (saved, defs) => {
+    const out = copy(defs);
+    if (saved && typeof saved === 'object') {
+      for (const a in out) if (Array.isArray(saved[a])) out[a] = saved[a].filter((c) => typeof c === 'string').slice(0, K.SLOTS);
+    }
+    return out;
+  };
+  K.copyBinds = copy;
+
+  // welche Aktion gehört zu dieser Taste / diesem Knopf?
+  K.actionFor = (binds, code) => {
+    for (const a in binds) if (binds[a].includes(code)) return a;
+    return null;
+  };
+
+  // ---------- Namen für die Anzeige ----------
+  const KEY_NAMES = {
+    ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Leertaste',
+    ShiftLeft: 'Shift links', ShiftRight: 'Shift rechts', ControlLeft: 'Strg links', ControlRight: 'Strg rechts',
+    AltLeft: 'Alt', AltRight: 'Alt Gr', MetaLeft: 'Win', MetaRight: 'Win rechts', ContextMenu: 'Menü',
+    Enter: 'Enter', NumpadEnter: 'Num Enter', Backspace: 'Rück ⌫', Tab: 'Tab', CapsLock: 'Feststell',
+    Escape: 'Esc', Delete: 'Entf', Insert: 'Einfg', Home: 'Pos1', End: 'Ende', PageUp: 'Bild ↑', PageDown: 'Bild ↓',
+    NumpadAdd: 'Num +', NumpadSubtract: 'Num −', NumpadMultiply: 'Num ×', NumpadDivide: 'Num ÷', NumpadDecimal: 'Num ,',
+  };
+  // Beschriftung der Buchstaben-Tasten so, wie sie auf DIESER Tastatur steht (QWERTZ: KeyZ = „Y“)
+  K.keyLabels = {};
+  try {
+    if (navigator.keyboard && navigator.keyboard.getLayoutMap) {
+      navigator.keyboard.getLayoutMap().then((m) => { m.forEach((v, k) => { K.keyLabels[k] = v.toUpperCase(); }); }).catch(() => {});
+    }
+  } catch (_) { /* nicht erlaubt (z. B. im iframe) */ }
+  root.addEventListener('keydown', (e) => {
+    if (e.code && e.key && e.key.length === 1 && e.key !== ' ') K.keyLabels[e.code] = e.key.toUpperCase();
+  }, true);
+
+  K.keyName = (code) => {
+    if (KEY_NAMES[code]) return KEY_NAMES[code];
+    if (/^Numpad\d$/.test(code)) return 'Num ' + code.slice(6);
+    if (K.keyLabels[code]) return K.keyLabels[code];
+    if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+    if (/^Digit\d$/.test(code)) return code.slice(5);
+    return code;
+  };
+
+  // Controller-Marke aus dem Namen, den der Browser meldet
+  K.padBrand = (id) => {
+    const s = (id || '').toLowerCase();
+    if (/xbox|045e|xinput/.test(s)) return 'xbox';
+    if (/054c|playstation|dualsense|dualshock/.test(s)) return 'ps';
+    if (/057e|nintendo|pro controller|joy-con/.test(s)) return 'nin';
+    return 'xbox';
+  };
+  K.BRAND_NAME = { xbox: 'Xbox-Controller', ps: 'PlayStation-Controller', nin: 'Nintendo-Controller' };
+  const PAD = {
+    xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L-Stick drücken', 'R-Stick drücken'],
+    ps: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3'],
+    nin: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+', 'L-Stick drücken', 'R-Stick drücken'],
+  };
+  const PAD_REST = { 12: 'Kreuz ↑', 13: 'Kreuz ↓', 14: 'Kreuz ←', 15: 'Kreuz →', 16: 'Home' };
+  const AXES = { 'a0-': 'L-Stick ←', 'a0+': 'L-Stick →', 'a1-': 'L-Stick ↑', 'a1+': 'L-Stick ↓', 'a2-': 'R-Stick ←', 'a2+': 'R-Stick →', 'a3-': 'R-Stick ↑', 'a3+': 'R-Stick ↓' };
+  K.padName = (code, brand = 'xbox') => {
+    if (AXES[code]) return AXES[code];
+    const n = +code.slice(1);
+    return (PAD[brand] || PAD.xbox)[n] || PAD_REST[n] || 'Knopf ' + n;
+  };
+})(window);
+
+</script>
+<script>
 /* KASKADE – Einstellungen und Rekorde.
    Speichert im Browser (localStorage). Läuft die Seite auf claude.ai, werden die Rekorde
    zusätzlich im eigenen Konto abgeglichen – so stimmen Handy und PC überein. */
@@ -1478,6 +1635,7 @@ tr.me td { color: var(--accent); }
     sfx: { move: true, rotate: true, lock: true, clear: true, multi: true, level: true, over: true },
     startLevel: 1, practiceGravity: 'off', mode: 'classic',
     theme: 'nacht', blockStyle: 'auto', bgMotion: 'on', colorSafe: false, soundStyle: 'auto',
+    keys: K.copyBinds(K.KEY_DEFAULTS), padKeys: K.copyBinds(K.PAD_DEFAULTS),
   };
 
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
@@ -1490,7 +1648,10 @@ tr.me td { color: var(--accent); }
 
     load() {
       const s = get(KEY_S) || {};
-      this.settings = { ...DEFAULTS, ...s, sfx: { ...DEFAULTS.sfx, ...(s.sfx || {}) } };
+      this.settings = {
+        ...DEFAULTS, ...s, sfx: { ...DEFAULTS.sfx, ...(s.sfx || {}) },
+        keys: K.mergeBinds(s.keys, K.KEY_DEFAULTS), padKeys: K.mergeBinds(s.padKeys, K.PAD_DEFAULTS),
+      };
       const r = get(KEY_R) || {};
       this.rec = { modes: {}, other: r.other || {}, devices: r.devices || {} };
       for (const m of K.MODE_IDS) {
@@ -3589,19 +3750,12 @@ tr.me td { color: var(--accent); }
 
 </script>
 <script>
-/* KASKADE – Steuerung: Tastatur (mit DAS/ARR), Wischgesten und Bildschirmtasten.
+/* KASKADE – Steuerung: Tastatur (mit DAS/ARR), Controller, Wischgesten und Bildschirmtasten.
+   Welche Taste was macht, steht in den Einstellungen (keys / padKeys, siehe keys.js).
    Jede Eingabe wird sofort im Ereignis-Handler ausgeführt, nicht erst im nächsten Bild. */
 (function (root) {
   'use strict';
   const K = root.K;
-
-  const BY_CODE = {
-    ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'soft', ArrowUp: 'cw', Space: 'hard',
-    ShiftLeft: 'hold', ShiftRight: 'hold', ControlLeft: 'ccw', ControlRight: 'ccw',
-    Escape: 'pause', F1: 'pause', Backspace: 'undo',
-    Numpad4: 'left', Numpad6: 'right', Numpad2: 'soft', Numpad8: 'hard', Numpad1: 'ccw', Numpad5: 'cw', Numpad9: 'cw', Numpad0: 'hold',
-  };
-  const BY_KEY = { x: 'cw', z: 'ccw', y: 'ccw', a: '180', c: 'hold', p: 'pause', r: 'restart', u: 'undo' };
 
   class Input {
     // h: Handler-Objekt des Spiels, S(): aktuelle Einstellungen
@@ -3613,13 +3767,20 @@ tr.me td { color: var(--accent); }
       this.dasAt = 0;
       this.nextRep = null;
       this.soft = new Set();
+      this.padPrev = new Set();
+      this.padHeld = new Map();
+      this.padSeen = false;
+      this.pad = null;          // erkannter Controller { id, brand }
+      this.onPadCapture = null; // Belegen: nächster Knopf geht hierhin
+      this.onPadNav = null;     // Menüs mit dem Controller bedienen
       window.addEventListener('keydown', (e) => this.keydown(e));
       window.addEventListener('keyup', (e) => this.keyup(e));
       window.addEventListener('blur', () => this.releaseAll());
     }
 
     actionOf(e) {
-      return BY_CODE[e.code] || BY_KEY[(e.key || '').toLowerCase()];
+      if (K.FIXED_KEYS.includes(e.code)) return 'pause';
+      return K.actionFor(this.S().keys, e.code);
     }
 
     keydown(e) {
@@ -3692,7 +3853,49 @@ tr.me td { color: var(--accent); }
     releaseAll() {
       this.held.left = this.held.right = false;
       this.dir = 0;
+      this.padHeld.clear();
       if (this.soft.size) { this.soft.clear(); this.h.soft(false); }
+    }
+
+    // ---------- Controller (jedes Bild abfragen) ----------
+    pollPad() {
+      let list = [];
+      try { list = navigator.getGamepads ? navigator.getGamepads() : []; } catch (_) { return; }
+      const down = new Set();
+      let gp = null;
+      for (const p of list) {
+        if (!p || !p.connected) continue;
+        if (!gp) gp = p;
+        p.buttons.forEach((b, i) => { if (b.pressed || b.value > 0.5) down.add('b' + i); });
+        for (let i = 0; i < Math.min(4, p.axes.length); i++) {
+          const v = p.axes[i] || 0;
+          // Schwelle mit Puffer: erst ab 0,6 an, erst unter 0,35 wieder aus (kein Flattern)
+          const lo = this.padPrev.has('a' + i + '-') ? -0.35 : -0.6, hi = this.padPrev.has('a' + i + '+') ? 0.35 : 0.6;
+          if (v < lo) down.add('a' + i + '-');
+          if (v > hi) down.add('a' + i + '+');
+        }
+      }
+      this.pad = gp ? { id: gp.id, brand: K.padBrand(gp.id) } : null;
+      if (!gp) { this.padSeen = false; this.padPrev = down; return; }
+      const prev = this.padPrev;
+      this.padPrev = down;
+      // gerade erst aufgetaucht: Ruhelage merken, nichts auslösen
+      if (!this.padSeen) { this.padSeen = true; return; }
+      const pressed = [...down].filter((c) => !prev.has(c));
+      const released = [...prev].filter((c) => !down.has(c));
+      for (const c of released) {
+        const a = this.padHeld.get(c);
+        if (a) { this.padHeld.delete(c); this.release(a, 'pad'); }
+      }
+      if (!pressed.length) return;
+      if (this.onPadCapture) { this.onPadCapture(pressed[0]); return; }
+      const binds = this.S().padKeys;
+      for (const c of pressed) {
+        const a = K.actionFor(binds, c);
+        if (this.h.active()) {
+          if (a) { this.padHeld.set(c, a); this.press(a, 'pad'); }
+        } else if (this.onPadNav) this.onPadNav(c, a);
+      }
     }
 
     // ---------- Bildschirmtasten ----------
@@ -3854,6 +4057,7 @@ tr.me td { color: var(--accent); }
       { k: 'shake', type: 'toggle', label: 'Leichtes Wackeln beim Hard Drop' },
     ] },
     { title: 'Steuerung', items: [
+      { type: 'action', label: 'Tasten und Controller belegen', id: 'keys', note: 'Jede Aktion frei auf Tastatur oder Controller legen.' },
       { k: 'das', type: 'range', label: 'Verzögerung beim Halten (DAS)', min: 50, max: 300, step: 5, fmt: (v) => v + ' ms', note: 'So lange hältst du ← oder →, bis das Teil von allein weiterläuft.' },
       { k: 'arr', type: 'range', label: 'Wiederholtempo (ARR)', min: 0, max: 100, step: 1, fmt: (v) => (v === 0 ? 'sofort' : v + ' ms'), note: 'Abstand zwischen den Schritten danach. 0 = sofort bis zur Wand.' },
       { k: 'sdf', type: 'range', label: 'Schnell fallen', min: 5, max: 60, step: 1, fmt: (v) => (v >= 60 ? 'sofort' : v + ' Reihen/s') },
@@ -3910,7 +4114,12 @@ tr.me td { color: var(--accent); }
       $('btnAgain').addEventListener('click', () => app.start(app.mode));
       $('btnMenu').addEventListener('click', () => app.toMenu());
       $('btnTheme').addEventListener('click', () => this.nextTheme());
+      window.addEventListener('keydown', (e) => this.captureKey(e), true);
       window.addEventListener('keydown', (e) => this.keys(e));
+      $('kbReset').addEventListener('click', () => this.resetKeys());
+      const padChange = () => { if (this.isOn('keys')) setTimeout(() => this.renderKeys(), 50); if (this.isOn('help')) this.renderHelp(); };
+      window.addEventListener('gamepadconnected', padChange);
+      window.addEventListener('gamepaddisconnected', padChange);
       window.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'touch' && !this.touch) { this.touch = true; this.layout(); }
       }, true);
@@ -3922,16 +4131,31 @@ tr.me td { color: var(--accent); }
     hideAll() { for (const s of document.querySelectorAll('.screen')) s.classList.remove('on'); },
     isOn(name) { return $('scr' + name[0].toUpperCase() + name.slice(1)).classList.contains('on'); },
     open(name) {
-      this.back = this.isOn('pause') ? 'pause' : 'menu';
+      if (name === 'keys') this.keysFrom = this.isOn('settings') ? 'settings' : this.isOn('help') ? 'help' : null;
+      else this.back = this.isOn('pause') ? 'pause' : 'menu';
+      this.stopCapture();
       this.hideAll();
       if (name === 'stats') this.renderStats();
       if (name === 'settings') this.syncSettings();
+      if (name === 'help') this.renderHelp();
+      if (name === 'keys') { this.msg = ''; this.renderKeys(); }
       this.show(name);
       const c = $('scr' + name[0].toUpperCase() + name.slice(1));
       c.scrollTop = 0;
       if (name === 'settings') this.drawThemeCards();
     },
     goBack() {
+      if (this.isOn('keys') && this.keysFrom) {
+        const from = this.keysFrom;
+        this.keysFrom = null;
+        this.stopCapture();
+        this.hideAll();
+        if (from === 'settings') this.syncSettings(); else this.renderHelp();
+        this.show(from);
+        if (from === 'settings') this.drawThemeCards();
+        return;
+      }
+      this.stopCapture();
       this.hideAll();
       if (this.back === 'pause') this.show('pause');
       else this.showMenu();
@@ -3965,7 +4189,7 @@ tr.me td { color: var(--accent); }
           e.preventDefault();
           this.app.start(this.app.mode);
         } else if (k === 'Escape') this.app.toMenu();
-      } else if (this.isOn('settings') || this.isOn('stats') || this.isOn('help')) {
+      } else if (this.isOn('settings') || this.isOn('stats') || this.isOn('help') || this.isOn('keys')) {
         if (k === 'Escape') { e.preventDefault(); this.goBack(); }
       }
     },
@@ -4169,6 +4393,7 @@ tr.me td { color: var(--accent); }
       }
     },
     async action(id) {
+      if (id === 'keys') { this.open('keys'); return; }
       if (id === 'reset') {
         const ok = await this.confirm('Alles löschen?', 'Alle Rekorde und Statistiken aller Modi werden gelöscht. Das lässt sich nicht rückgängig machen.', 'Löschen');
         if (ok) { K.Store.resetAll(); this.refreshMenu(); }
@@ -4181,7 +4406,177 @@ tr.me td { color: var(--accent); }
           K.Store.saveSettings();
           this.syncSettings();
           this.app.applySettings();
+          this.keyHints();
         }
+      }
+    },
+
+    // ---------- Tastenbelegung ----------
+    kbKind: 'key',
+    cap: null, // gerade belegt: { kind, act, slot }
+    msg: '',
+    brand() { const p = this.app.input && this.app.input.pad; return p ? p.brand : 'xbox'; },
+    bindName(kind, code) { return kind === 'key' ? K.keyName(code) : K.padName(code, this.brand()); },
+    binds(kind) { return kind === 'key' ? S().keys : S().padKeys; },
+
+    renderKeys() {
+      const kind = this.kbKind;
+      const tabs = $('kbTabs');
+      tabs.textContent = '';
+      tabs.append(this.seg([['key', 'Tastatur'], ['pad', 'Controller']], kind, (v) => { this.stopCapture(); this.kbKind = v; this.msg = ''; this.renderKeys(); }));
+      const p = this.app.input && this.app.input.pad;
+      const st = $('kbStatus');
+      st.textContent = kind === 'key' ? '' : p ? 'Erkannt: ' + K.BRAND_NAME[p.brand] : 'Kein Controller erkannt. Anschließen und einen Knopf drücken.';
+      st.classList.toggle('ok', !!(kind === 'pad' && p));
+      const m = $('kbMsg');
+      m.textContent = this.msg || (this.cap
+        ? (kind === 'key' ? 'Drück jetzt die neue Taste. Esc bricht ab.' : 'Drück jetzt den neuen Knopf am Controller. Esc bricht ab.')
+        : 'Tippe auf ein Feld und drück dann die neue Taste. × nimmt eine Taste weg.' + (kind === 'key' ? ' Esc pausiert immer.' : ''));
+      m.classList.toggle('warn', !!this.msg);
+      const list = $('kbList');
+      list.textContent = '';
+      const binds = this.binds(kind);
+      for (const [act, label] of K.ACTIONS) {
+        const row = el('div', 'kbrow');
+        row.append(el('span', 'lb', label));
+        const slots = el('div', 'kslots');
+        if (kind === 'key' && act === 'pause') {
+          const fx = el('span', 'kchip fixed');
+          const k = el('span', 'kkey', 'Esc');
+          k.title = 'Fest: Esc pausiert immer';
+          fx.append(k);
+          slots.append(fx);
+        }
+        const codes = binds[act] || [];
+        const n = Math.min(K.SLOTS, codes.length + 1);
+        for (let i = 0; i < n; i++) {
+          const code = codes[i];
+          const waiting = this.cap && this.cap.act === act && this.cap.slot === i;
+          const chip = el('span', 'kchip' + (code ? '' : ' kadd') + (waiting ? ' wait' : ''));
+          const b = el('button', 'kkey', waiting ? (kind === 'key' ? 'Taste …' : 'Knopf …') : code ? this.bindName(kind, code) : '+');
+          b.type = 'button';
+          b.setAttribute('aria-label', label + ': ' + (code ? this.bindName(kind, code) + ' ändern' : 'Taste hinzufügen'));
+          b.addEventListener('click', () => {
+            if (waiting) { this.stopCapture(); this.renderKeys(); return; }
+            this.startCapture(kind, act, i);
+          });
+          chip.append(b);
+          if (code && !waiting) {
+            const x = el('button', 'kx', '×');
+            x.type = 'button';
+            x.setAttribute('aria-label', this.bindName(kind, code) + ' bei „' + label + '“ entfernen');
+            x.addEventListener('click', () => {
+              this.stopCapture();
+              binds[act] = binds[act].filter((c) => c !== code);
+              this.msg = '';
+              this.keysChanged();
+            });
+            chip.append(x);
+          }
+          slots.append(chip);
+        }
+        row.append(slots);
+        list.append(row);
+      }
+    },
+
+    startCapture(kind, act, slot) {
+      this.stopCapture();
+      this.cap = { kind, act, slot };
+      this.msg = '';
+      if (kind === 'pad') this.app.input.onPadCapture = (code) => this.assign(code);
+      this.renderKeys();
+    },
+    stopCapture() {
+      this.cap = null;
+      if (this.app && this.app.input) this.app.input.onPadCapture = null;
+    },
+    // Tastatur beim Belegen: die Taste abfangen, bevor das Spiel oder die Menüs sie sehen
+    captureKey(e) {
+      if (!this.cap || this.cap.kind !== 'key') return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.repeat) return;
+      if (!e.code || K.FIXED_KEYS.includes(e.code)) { this.stopCapture(); this.renderKeys(); return; }
+      this.assign(e.code);
+    },
+    assign(code) {
+      const { kind, act, slot } = this.cap;
+      this.stopCapture();
+      const binds = this.binds(kind);
+      const name = this.bindName(kind, code);
+      const other = K.actionFor(binds, code);
+      this.msg = '';
+      if (other && other !== act) {
+        binds[other] = binds[other].filter((c) => c !== code);
+        this.msg = '„' + name + '“ war vorher bei „' + K.ACTION_NAME[other] + '“ und ist dort jetzt weg.';
+      }
+      const list = binds[act].slice();
+      const at = Math.min(slot, list.length);
+      list[at] = code;
+      binds[act] = list.filter((c, i) => c && (c !== code || i === at)).slice(0, K.SLOTS);
+      this.keysChanged();
+    },
+    keysChanged() {
+      K.Store.saveSettings();
+      this.app.input.releaseAll();
+      this.renderKeys();
+      this.keyHints();
+    },
+    async resetKeys() {
+      this.stopCapture();
+      const kind = this.kbKind;
+      const ok = await this.confirm('Standard wiederherstellen?', kind === 'key' ? 'Alle Tasten der Tastatur gehen auf die Grundbelegung zurück.' : 'Alle Knöpfe des Controllers gehen auf die Grundbelegung zurück.', 'Wiederherstellen');
+      if (!ok) return;
+      if (kind === 'key') S().keys = K.copyBinds(K.KEY_DEFAULTS);
+      else S().padKeys = K.copyBinds(K.PAD_DEFAULTS);
+      this.msg = '';
+      this.keysChanged();
+    },
+    // Tasten-Hinweise neben den Knöpfen (z. B. „Rückgängig U“)
+    keyHints() {
+      const u = S().keys.undo[0];
+      $('kbdUndo').textContent = u ? K.keyName(u) : '–';
+      $('kbdUndo').hidden = !u;
+    },
+    // Hilfe-Seite: aktuelle Belegung anzeigen
+    renderHelp() {
+      const fill = (id, kind) => {
+        const dl = $(id);
+        dl.textContent = '';
+        const binds = this.binds(kind);
+        for (const [act, label] of K.ACTIONS) {
+          const codes = (binds[act] || []).slice();
+          if (kind === 'key' && act === 'pause') codes.unshift('Escape');
+          const dt = el('dt');
+          if (!codes.length) dt.append(el('span', 'none', '–'));
+          for (const c of codes) dt.append(el('kbd', null, this.bindName(kind, c)), ' ');
+          dl.append(dt, el('dd', null, label));
+        }
+      };
+      fill('helpKeys', 'key');
+      fill('helpPad', 'pad');
+      const p = this.app.input && this.app.input.pad;
+      $('helpPadName').textContent = p ? K.BRAND_NAME[p.brand] : 'Controller';
+    },
+    // Menüs mit dem Controller: Kreuz/Stick wählt, A oder Start bestätigt, B geht zurück
+    padNav(code, act) {
+      const up = code === 'b12' || code === 'a1-', down = code === 'b13' || code === 'a1+';
+      const ok = code === 'b0' || code === 'b9', back = code === 'b1';
+      if (this.isOn('confirm')) {
+        if (back) $('cfNo').click();
+        else if (ok) $('cfOk').click();
+      } else if (this.isOn('pause')) {
+        if (ok || act === 'pause') this.app.resume();
+      } else if (this.isOn('over')) {
+        if (ok && performance.now() - this.overAt > 700) this.app.start(this.app.mode);
+        else if (back) this.app.toMenu();
+      } else if (this.isOn('menu')) {
+        const ids = K.MODE_IDS, i = ids.indexOf(this.app.mode);
+        if (up || down) this.selectMode(ids[(i + (down ? 1 : ids.length - 1)) % ids.length]);
+        else if (ok) this.app.start(this.app.mode);
+      } else if (back && (this.isOn('settings') || this.isOn('stats') || this.isOn('help') || this.isOn('keys'))) {
+        this.goBack();
       }
     },
 
@@ -4427,6 +4822,8 @@ tr.me td { color: var(--accent); }
       this.input = new K.Input(this.handlers(), S);
       this.input.bindPad($('pad'));
       this.input.bindTouch($('stage'), () => this.r.cell);
+      this.input.onPadNav = (code, act) => UI.padNav(code, act);
+      UI.keyHints();
       this.applySettings();
 
       let rz = 0;
@@ -4737,6 +5134,7 @@ tr.me td { color: var(--accent); }
     tick(now) {
       const dt = Math.max(0, Math.min(100, this.last ? now - this.last : 16));
       this.last = now;
+      this.input.pollPad();
       if (this.state === 'countdown') {
         this.tickCountdown(now);
         this.input.update(now); // DAS lädt schon während des Countdowns

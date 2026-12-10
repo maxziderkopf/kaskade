@@ -2,11 +2,11 @@
    Spieldateien: erst aus dem Netz (immer die neueste Fassung), ohne Netz aus dem Speicher.
    Schriften von Google: einmal geladen, dann immer aus dem Speicher.
    Bei jeder neuen Fassung CACHE hochzählen. */
-const CACHE = 'kaskade-v1';
+const CACHE = 'kaskade-v2';
 const FONTS = 'kaskade-fonts-v1';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
-  'js/config.js', 'js/core.js', 'js/bot.js', 'js/storage.js', 'js/audio.js', 'js/themes.js',
+  'js/config.js', 'js/core.js', 'js/bot.js', 'js/keys.js', 'js/storage.js', 'js/audio.js', 'js/themes.js',
   'js/scene.js', 'js/render.js', 'js/input.js', 'js/ui.js', 'js/main.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-64.png',
 ];

@@ -73,7 +73,7 @@
         <section class="box"><h3>Nächste</h3><canvas id="cvNext"></canvas></section>
         <section class="box best wide-only"><span id="sBestLbl">Rekord</span><b id="sBest">–</b></section>
         <div class="side-btns wide-only">
-          <button class="btn small practice-only" id="btnUndoSide">Rückgängig <kbd>U</kbd></button>
+          <button class="btn small practice-only" id="btnUndoSide">Rückgängig <kbd id="kbdUndo">U</kbd></button>
           <button class="btn small" id="btnPauseSide">Pause <kbd>Esc</kbd></button>
         </div>
       </aside>
@@ -164,6 +164,17 @@
     </div>
   </section>
 
+  <!-- Tastenbelegung -->
+  <section class="screen page" id="scrKeys">
+    <div class="card wide">
+      <header class="phead"><button class="icon" data-back aria-label="Zurück"><svg><use href="#i-back"/></svg></button><h2>Tasten belegen</h2></header>
+      <div class="kbtop"><div id="kbTabs"></div><span class="hint" id="kbStatus"></span></div>
+      <p class="hint kbmsg" id="kbMsg" aria-live="polite"></p>
+      <div class="kblist" id="kbList"></div>
+      <button class="btn small" type="button" id="kbReset">Standard wiederherstellen</button>
+    </div>
+  </section>
+
   <!-- Hilfe -->
   <section class="screen page" id="scrHelp">
     <div class="card wide">
@@ -171,18 +182,13 @@
       <div class="help">
         <section>
           <h3>Tastatur</h3>
-          <dl class="keys">
-            <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Bewegen (gedrückt halten läuft weiter)</dd>
-            <dt><kbd>↓</kbd></dt><dd>Schneller fallen</dd>
-            <dt><kbd>Leertaste</kbd></dt><dd>Hard Drop: sofort ganz nach unten</dd>
-            <dt><kbd>↑</kbd> <kbd>X</kbd></dt><dd>Rechts drehen</dd>
-            <dt><kbd>Z</kbd> <kbd>Y</kbd> <kbd>Strg</kbd></dt><dd>Links drehen</dd>
-            <dt><kbd>A</kbd></dt><dd>Halb herum drehen (180°)</dd>
-            <dt><kbd>C</kbd> <kbd>Shift</kbd></dt><dd>Halten: Teil zurücklegen oder tauschen</dd>
-            <dt><kbd>Esc</kbd> <kbd>P</kbd></dt><dd>Pause</dd>
-            <dt><kbd>R</kbd></dt><dd>Neu starten (Sprint, Ultra, Practice)</dd>
-            <dt><kbd>U</kbd></dt><dd>Rückgängig (nur Practice)</dd>
-          </dl>
+          <dl class="keys" id="helpKeys"></dl>
+          <button class="btn small" type="button" data-go="keys">Tasten ändern</button>
+        </section>
+        <section>
+          <h3 id="helpPadName">Controller</h3>
+          <dl class="keys" id="helpPad"></dl>
+          <p class="hint">Xbox-, PlayStation- und Switch-Controller per Kabel oder Bluetooth. Im Menü wählt das Steuerkreuz, A oder Start bestätigt, B geht zurück.</p>
         </section>
         <section>
           <h3>Handy</h3>
@@ -236,6 +242,7 @@
 <script src="js/config.js"></script>
 <script src="js/core.js"></script>
 <script src="js/bot.js"></script>
+<script src="js/keys.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/themes.js"></script>

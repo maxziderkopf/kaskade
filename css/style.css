@@ -480,6 +480,34 @@ th { color: var(--mute); font-weight: 600; font-size: 13px; }
 th:first-child, td:first-child { text-align: left; }
 tr.me td { color: var(--accent); }
 .empty { color: var(--mute); margin: 4px 0; }
+/* Tastenbelegung */
+.kbtop { display: flex; align-items: center; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; }
+#kbStatus.ok { color: var(--accent); font-weight: 600; }
+.kbmsg { min-height: 1.3em; }
+.kbmsg.warn { color: var(--accent); font-weight: 600; }
+.kblist { display: flex; flex-direction: column; }
+.kbrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.kbrow:last-child { border-bottom: 0; }
+.kbrow .lb { font-weight: 600; }
+.kslots { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.kchip { display: inline-flex; align-items: stretch; background: var(--kbd); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: min(8px, var(--r-btn)); overflow: hidden; }
+.kkey { min-height: 36px; min-width: 46px; padding: 0 10px; border: 0; background: none; color: var(--ink); font: 600 14px/1 var(--font); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; }
+.kx { border: 0; border-left: 1px solid var(--line); background: none; color: var(--mute); width: 30px; cursor: pointer; font: 600 17px/1 var(--font); }
+.kkey:hover, .kx:hover { background: var(--chip-h); }
+.kchip.kadd { background: none; border-style: dashed; border-bottom-width: 1px; }
+.kchip.kadd .kkey { color: var(--mute); min-width: 40px; }
+.kchip.fixed .kkey { cursor: default; color: var(--mute); }
+.kchip.fixed .kkey:hover { background: none; }
+.kchip.wait { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.kchip.wait .kkey { color: var(--accent); animation: kblink 1s ease-in-out infinite; }
+@keyframes kblink { 50% { opacity: 0.45; } }
+#scrKeys #kbReset, .help .btn.small { justify-self: start; align-self: flex-start; }
+.keys .none { color: var(--mute); }
+@media (max-width: 520px) {
+  .kbrow { grid-template-columns: minmax(0, 1fr); }
+  .kslots { justify-content: flex-start; }
+}
+
 .help { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px 26px; }
 .help .full { grid-column: 1 / -1; }
 .keys { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; margin: 10px 0; align-items: baseline; }

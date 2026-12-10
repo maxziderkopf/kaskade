@@ -25,6 +25,8 @@
       this.input = new K.Input(this.handlers(), S);
       this.input.bindPad($('pad'));
       this.input.bindTouch($('stage'), () => this.r.cell);
+      this.input.onPadNav = (code, act) => UI.padNav(code, act);
+      UI.keyHints();
       this.applySettings();
 
       let rz = 0;
@@ -335,6 +337,7 @@
     tick(now) {
       const dt = Math.max(0, Math.min(100, this.last ? now - this.last : 16));
       this.last = now;
+      this.input.pollPad();
       if (this.state === 'countdown') {
         this.tickCountdown(now);
         this.input.update(now); // DAS lädt schon während des Countdowns

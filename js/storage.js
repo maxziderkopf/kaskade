@@ -14,6 +14,7 @@
     sfx: { move: true, rotate: true, lock: true, clear: true, multi: true, level: true, over: true },
     startLevel: 1, practiceGravity: 'off', mode: 'classic',
     theme: 'nacht', blockStyle: 'auto', bgMotion: 'on', colorSafe: false, soundStyle: 'auto',
+    keys: K.copyBinds(K.KEY_DEFAULTS), padKeys: K.copyBinds(K.PAD_DEFAULTS),
   };
 
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } };
@@ -26,7 +27,10 @@
 
     load() {
       const s = get(KEY_S) || {};
-      this.settings = { ...DEFAULTS, ...s, sfx: { ...DEFAULTS.sfx, ...(s.sfx || {}) } };
+      this.settings = {
+        ...DEFAULTS, ...s, sfx: { ...DEFAULTS.sfx, ...(s.sfx || {}) },
+        keys: K.mergeBinds(s.keys, K.KEY_DEFAULTS), padKeys: K.mergeBinds(s.padKeys, K.PAD_DEFAULTS),
+      };
       const r = get(KEY_R) || {};
       this.rec = { modes: {}, other: r.other || {}, devices: r.devices || {} };
       for (const m of K.MODE_IDS) {

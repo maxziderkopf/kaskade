@@ -16,7 +16,8 @@ Fallblock-Puzzlespiel für Handy und PC. Reines HTML/CSS/JavaScript, keine Bibli
 | `js/config.js` | Formen, Drehtabellen (SRS), Punkte, Fallkurve, Modi |
 | `js/core.js` | Spiellogik ohne Bildschirm: Bewegen, Drehen, Einrasten, Reihen, Punkte, Halten, Rückgängig |
 | `js/bot.js` | Computer-Spieler für das Menü und die Tests |
-| `js/input.js` | Tastatur mit DAS/ARR, Wischgesten, Bildschirmtasten |
+| `js/keys.js` | Tastenbelegung: Aktionen, Standard-Tasten und -Knöpfe, Namen für die Anzeige |
+| `js/input.js` | Tastatur und Controller (frei belegbar) mit DAS/ARR, Wischgesten, Bildschirmtasten |
 | `js/themes.js` | Die sechs Designs (Farben, Spielfeld, Blockformen, Klangwelt) und die Vorschaubilder |
 | `js/scene.js` | Bewegte Hintergründe, eine Szene je Design (Becken, Wolken, Pixel-Stadt, Burg, Synthwave, Weltall) |
 | `js/render.js` | Zeichnen auf Canvas, Effekte |

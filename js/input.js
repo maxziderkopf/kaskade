@@ -1,16 +1,9 @@
-/* KASKADE – Steuerung: Tastatur (mit DAS/ARR), Wischgesten und Bildschirmtasten.
+/* KASKADE – Steuerung: Tastatur (mit DAS/ARR), Controller, Wischgesten und Bildschirmtasten.
+   Welche Taste was macht, steht in den Einstellungen (keys / padKeys, siehe keys.js).
    Jede Eingabe wird sofort im Ereignis-Handler ausgeführt, nicht erst im nächsten Bild. */
 (function (root) {
   'use strict';
   const K = root.K;
-
-  const BY_CODE = {
-    ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'soft', ArrowUp: 'cw', Space: 'hard',
-    ShiftLeft: 'hold', ShiftRight: 'hold', ControlLeft: 'ccw', ControlRight: 'ccw',
-    Escape: 'pause', F1: 'pause', Backspace: 'undo',
-    Numpad4: 'left', Numpad6: 'right', Numpad2: 'soft', Numpad8: 'hard', Numpad1: 'ccw', Numpad5: 'cw', Numpad9: 'cw', Numpad0: 'hold',
-  };
-  const BY_KEY = { x: 'cw', z: 'ccw', y: 'ccw', a: '180', c: 'hold', p: 'pause', r: 'restart', u: 'undo' };
 
   class Input {
     // h: Handler-Objekt des Spiels, S(): aktuelle Einstellungen
@@ -22,13 +15,20 @@
       this.dasAt = 0;
       this.nextRep = null;
       this.soft = new Set();
+      this.padPrev = new Set();
+      this.padHeld = new Map();
+      this.padSeen = false;
+      this.pad = null;          // erkannter Controller { id, brand }
+      this.onPadCapture = null; // Belegen: nächster Knopf geht hierhin
+      this.onPadNav = null;     // Menüs mit dem Controller bedienen
       window.addEventListener('keydown', (e) => this.keydown(e));
       window.addEventListener('keyup', (e) => this.keyup(e));
       window.addEventListener('blur', () => this.releaseAll());
     }
 
     actionOf(e) {
-      return BY_CODE[e.code] || BY_KEY[(e.key || '').toLowerCase()];
+      if (K.FIXED_KEYS.includes(e.code)) return 'pause';
+      return K.actionFor(this.S().keys, e.code);
     }
 
     keydown(e) {
@@ -101,7 +101,49 @@
     releaseAll() {
       this.held.left = this.held.right = false;
       this.dir = 0;
+      this.padHeld.clear();
       if (this.soft.size) { this.soft.clear(); this.h.soft(false); }
+    }
+
+    // ---------- Controller (jedes Bild abfragen) ----------
+    pollPad() {
+      let list = [];
+      try { list = navigator.getGamepads ? navigator.getGamepads() : []; } catch (_) { return; }
+      const down = new Set();
+      let gp = null;
+      for (const p of list) {
+        if (!p || !p.connected) continue;
+        if (!gp) gp = p;
+        p.buttons.forEach((b, i) => { if (b.pressed || b.value > 0.5) down.add('b' + i); });
+        for (let i = 0; i < Math.min(4, p.axes.length); i++) {
+          const v = p.axes[i] || 0;
+          // Schwelle mit Puffer: erst ab 0,6 an, erst unter 0,35 wieder aus (kein Flattern)
+          const lo = this.padPrev.has('a' + i + '-') ? -0.35 : -0.6, hi = this.padPrev.has('a' + i + '+') ? 0.35 : 0.6;
+          if (v < lo) down.add('a' + i + '-');
+          if (v > hi) down.add('a' + i + '+');
+        }
+      }
+      this.pad = gp ? { id: gp.id, brand: K.padBrand(gp.id) } : null;
+      if (!gp) { this.padSeen = false; this.padPrev = down; return; }
+      const prev = this.padPrev;
+      this.padPrev = down;
+      // gerade erst aufgetaucht: Ruhelage merken, nichts auslösen
+      if (!this.padSeen) { this.padSeen = true; return; }
+      const pressed = [...down].filter((c) => !prev.has(c));
+      const released = [...prev].filter((c) => !down.has(c));
+      for (const c of released) {
+        const a = this.padHeld.get(c);
+        if (a) { this.padHeld.delete(c); this.release(a, 'pad'); }
+      }
+      if (!pressed.length) return;
+      if (this.onPadCapture) { this.onPadCapture(pressed[0]); return; }
+      const binds = this.S().padKeys;
+      for (const c of pressed) {
+        const a = K.actionFor(binds, c);
+        if (this.h.active()) {
+          if (a) { this.padHeld.set(c, a); this.press(a, 'pad'); }
+        } else if (this.onPadNav) this.onPadNav(c, a);
+      }
     }
 
     // ---------- Bildschirmtasten ----------
